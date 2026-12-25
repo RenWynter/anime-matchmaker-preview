@@ -1,13 +1,11 @@
 # Temporary Anime Matchmaker preview host
 
-This separate repository hosts the supervised development preview. It contains no application source, catalogue research notes, or workbook. The static preview bundle is intentionally not staged yet; deployment remains gated until the owner separately approves publishing.
+The supervised development preview is live over HTTPS at <https://renwynter.github.io/anime-matchmaker-preview/>. It is not the official Seneca Anime Club or Clubfest website. Recommendations use unapproved anime and incomplete content-warning research; do not use them as viewing guidance.
 
-## Publishing after approval
+This repository contains only the generated static preview bundle and its manual deployment workflow. It does not contain application source, the original workbook, private research notes, warning source URLs, or student personal information. All 134 catalogue entries remain development-only and unapproved; selected content exclusions remain hard restrictions, including for unknown warning statuses.
 
-1. In **Settings > Pages**, choose **GitHub Actions** as the source.
-2. Stage the reviewed static bundle from the source repository's `npm run build:preview` output under `site/`.
-3. Run **Actions > Publish supervised Anime Matchmaker preview** and check the public-preview confirmation input.
+## Publishing
 
-The workflow refuses to deploy until a bundle exists and checks for research-note fields, known catalogue source URLs, private-file extensions, and the expected base path and development label. The public website URL will be `https://renwynter.github.io/anime-matchmaker-preview/` after a successful approved run; no website is currently published.
+The `Publish supervised Anime Matchmaker preview` workflow is manual-only and requires the public-preview confirmation input. Its artifact checks fail if research metadata, known source URLs, private-file extensions, or the expected development label are missing/present incorrectly. Do not configure automatic deployment or use this host for the official Clubfest release.
 
-To disable future runs, disable **Publish supervised Anime Matchmaker preview** in Actions. To remove an already published site, use **Settings > Pages > Unpublish site**.
+To disable future runs, disable **Publish supervised Anime Matchmaker preview** in Actions. To remove the published site, use **Settings > Pages > Unpublish site**.
