@@ -1,0 +1,63 @@
+name: Publish supervised Anime Matchmaker preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_public_preview:
+        description: Confirm publishing the staged development preview as a public website
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ inputs.confirm_public_preview == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the approved static preview bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f site/index.html || { echo "::error::No approved preview bundle is staged."; exit 1; }
+          test -f site/.nojekyll
+          test -d site/assets
+          if find site -type f \( -iname '*.csv' -o -iname '*.doc' -o -iname '*.docx' -o -iname '*.md' -o -iname '*.pdf' -o -iname '*.pem' -o -iname '*.xls' -o -iname '*.xlsx' -o -iname '*.map' \) -print -quit | grep -q .; then
+            echo "::error::Private or development files are present in the Pages bundle."
+            exit 1
+          fi
+          if grep -R -E '"(note|sources)"[[:space:]]*:' site --include='*.js'; then
+            echo "::error::Research notes or source records are present in the Pages bundle."
+            exit 1
+          fi
+          if grep -R -E 'https?://(www\.)?(bbfc\.co\.uk|unconsentingmedia\.org|animenewsnetwork\.com|commonsensemedia\.org|crunchyroll\.com)' site --include='*.js'; then
+            echo "::error::Catalogue research source URLs are present in the Pages bundle."
+            exit 1
+          fi
+          grep -q '/anime-matchmaker-preview/assets/' site/index.html
+          grep -R -q 'TEST RECOMMENDATION - NOT APPROVED FOR CLUBFEST' site/assets --include='*.js'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: ${{ inputs.confirm_public_preview == true }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
